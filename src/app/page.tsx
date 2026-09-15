@@ -4,9 +4,10 @@ import { useEffect, useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import ManualPageEditor from '../components/ManualPageEditor';
 import ManualPageToc from '../components/ManualPageToc';
-import RuneGlyph, { RuneMap, RuneSegment } from '../components/RuneGlyph';
+import RuneGlyph, { RuneMap } from '../components/RuneGlyph';
 import { ManualPage } from '../types';
 import { manualPages } from '../lib/manualPages';
+import { translateToTunic } from '../lib/tunicTranslator';
 
 const placeholderAlphabet = ['eye', 'ay', 'oy', 'ow', 'uh', 'ih', 'aw', 'oo', 'air', 'ar', 'aaa', 'eh', 'ear', 'ee', 'uu',  'er', 'or', 'oh', 'l', 'b', 'j', 'm', 'w', 'p', 'ch', 'k', 'v', 'n', 'd', 'h', 'r', 'y', 't', 'th', 'th_also', 'f', 'g', 's', 'z', 'sh', 'ng', 'test1', 'test2', 'all'];
 
@@ -26,24 +27,6 @@ const placeholderDisplayNames: Record<string, string> = {
   or: 'or (door)',
   ear: 'ear (hear)',
   oy: 'oy (boy)',
-};
-
-const placeholderLetterSegments: RuneSegment[] = [
-  'outer-top-left',
-  'outer-top-right',
-  'outer-top-middle-left',
-  'outer-bottom-middle-right',
-  'inner-top-right',
-  'stem-bottom',
-  'base-top-left',
-];
-
-const placeholderPhonemeMap: Record<string, RuneSegment[]> = {
-  AH: RuneMap.A,
-  B: RuneMap.B,
-  D: RuneMap.D,
-  EH: RuneMap.E,
-  F: RuneMap.F,
 };
 
 const buildAllManualSpreads = (pages: ManualPage[]) => {
@@ -119,11 +102,6 @@ export default function Home() {
   const pageSpreads = useMemo(() => buildAllManualSpreads(manualPages), []);
   const tocSpreads = useMemo(() => buildBookSpreads(manualPages), []);
 
-  const spreadColumns = useMemo(
-    () => [tocSpreads.slice(0, 9), tocSpreads.slice(9, 18), tocSpreads.slice(18)],
-    [tocSpreads]
-  );
-
   const toggleSpreadSelection = (spread: ManualPage[]) => {
     const shouldSelect = !spread.every((page) => collectedPageIds[page.id]);
     setCollectedPageIds((current) => ({
@@ -182,10 +160,7 @@ export default function Home() {
     ? visiblePages.map((page) => page.pageNumber).join('/')
     : 'No collected pages selected';
 
-  const translatedRunes = englishInput
-    .split('')
-    .filter((character) => /[a-z\s]/i.test(character))
-    .map((character) => (character === ' ' ? null : RuneMap[character.toUpperCase()] ?? placeholderLetterSegments));
+  const translatedWords = useMemo(() => translateToTunic(englishInput), [englishInput]);
 
   const goToPreviousSpread = () => {
     setSpreadIndex((current) => Math.max(0, current - 1));
@@ -320,20 +295,45 @@ export default function Home() {
               />
             </label>
             <div className="flex flex-col gap-2">
-              <span className="font-bold text-yellow-300">Tunic placeholder runes</span>
-              <div className="flex min-h-64 flex-wrap content-start gap-3 rounded border border-slate-700 bg-slate-800 p-4 text-yellow-100">
-                {translatedRunes.map((segments, index) =>
-                  segments ? (
-                    <RuneGlyph key={`${index}-${segments.join('-')}`} segments={segments} size={48} />
-                  ) : (
-                    <span key={`space-${index}`} className="w-6" />
-                  )
-                )}
-                {!translatedRunes.length && <span> </span>}
+              <span className="font-bold text-yellow-300">Tunic runes</span>
+              <div className="flex min-h-64 flex-wrap content-start items-start gap-x-6 gap-y-4 rounded border border-slate-700 bg-slate-800 p-4 text-yellow-100">
+                {translatedWords.map((word, wordIndex) => (
+                  <div key={`${wordIndex}-${word.word}`} className="flex flex-col items-center gap-1">
+                    <div className="flex items-end">
+                      {word.glyphs.length ? (
+                        word.glyphs.map((entry, glyphIndex) => (
+                          <RuneGlyph
+                            key={`${wordIndex}-${glyphIndex}-${entry.segments.join('-')}`}
+                            segments={entry.segments}
+                            size={48}
+                            title={`${word.word} glyph ${glyphIndex + 1}`}
+                            connectLeft={glyphIndex > 0}
+                            connectRight={glyphIndex < word.glyphs.length - 1}
+                          />
+                        ))
+                      ) : (
+                        <span className="text-xs text-slate-500">?</span>
+                      )}
+                    </div>
+                    <span className="text-xs text-slate-400">{word.word}</span>
+                  </div>
+                ))}
+                {!translatedWords.length && <span className="text-sm text-slate-500">Type English above to see Tunic runes.</span>}
               </div>
               <div className="rounded border border-slate-700 bg-slate-900 p-4 text-sm text-slate-300">
-                Python phoneme output can map into this placeholder table later:
-                <span className="ml-2 font-mono text-yellow-200">{Object.keys(placeholderPhonemeMap).join(', ')}</span>
+                Phonetic breakdown:
+                {translatedWords.length ? (
+                  <div className="mt-2 flex flex-col gap-1 font-mono text-xs text-yellow-200">
+                    {translatedWords.map((word, index) => (
+                      <div key={`ph-${index}-${word.word}`}>
+                        <span className="text-slate-400">{word.word}:</span>{' '}
+                        {word.phonemes.length ? word.phonemes.join(' ') : '(no match)'}
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <span className="ml-2 text-slate-500">—</span>
+                )}
               </div>
             </div>
           </section>

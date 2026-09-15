@@ -23,6 +23,8 @@ interface RuneGlyphProps {
   size?: number;
   stroke?: string;
   title?: string;
+  connectLeft?: boolean;
+  connectRight?: boolean;
 }
 
 const defaultSegments: RuneSegment[] = [
@@ -118,12 +120,16 @@ export default function RuneGlyph({
   size = 72,
   stroke = '#fde68a',
   title = 'Tunic rune',
+  connectLeft = false,
+  connectRight = false,
 }: RuneGlyphProps) {
   const visibleSegments = new Set([
     ...segments,
     'base-top-left',
     'base-top-right',
   ] as RuneSegment[]);
+  const baselineLeftX = connectLeft ? 0 : 20;
+  const baselineRightX = connectRight ? 120 : 100;
 
   return (
     <svg
@@ -133,11 +139,17 @@ export default function RuneGlyph({
       width={size}
       height={(size * 185) / 120}
       className="inline-block align-middle"
+      style={{ overflow: 'visible' }}
     >
       <g stroke={stroke} strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" fill="none">
         {Object.entries(segmentLines).map(([id, points]) => {
           if (!visibleSegments.has(id as RuneSegment)) return null;
-          const [x1, y1, x2, y2] = points;
+          let [x1, y1, x2, y2] = points;
+          if (id === 'base-top-left') {
+            x1 = baselineLeftX;
+          } else if (id === 'base-top-right') {
+            x2 = baselineRightX;
+          }
           return <line key={id} x1={x1} y1={y1} x2={x2} y2={y2} />;
         })}
         {visibleSegments.has('circle-bottom') && <circle cx="60" cy="167" r="6" />}
