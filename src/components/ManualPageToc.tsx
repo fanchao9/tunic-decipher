@@ -1,4 +1,5 @@
 import { ManualPage } from '../types';
+import { getSpreadLabel } from '../lib/manualSpreads';
 
 interface ManualPageTocProps {
   isOpen: boolean;
@@ -63,7 +64,7 @@ export default function ManualPageToc({
             <div key={columnIndex} className="space-y-2">
               {column.map((spread) => {
                 const isSelected = spread.every((page) => collectedPageIds[page.id]);
-                const label = spread.map((page) => page.pageNumber).join('/');
+                const label = getSpreadLabel(spread, 'Page');
 
                 return (
                   <button
@@ -77,7 +78,7 @@ export default function ManualPageToc({
                         : 'border-slate-700 bg-slate-800 text-slate-200 hover:bg-slate-700'
                     }`}
                   >
-                    Page {label}
+                    {label}
                   </button>
                 );
               })}

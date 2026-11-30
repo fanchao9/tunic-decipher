@@ -7,6 +7,7 @@ import ManualPageToc from '../components/ManualPageToc';
 import RuneGlyph, { RuneMap } from '../components/RuneGlyph';
 import { ManualPage } from '../types';
 import { manualPages } from '../lib/manualPages';
+import { buildSpreads, getSpreadLabel } from '../lib/manualSpreads';
 import { translateToTunic } from '../lib/tunicTranslator';
 
 const placeholderAlphabet = ['eye', 'ay', 'oy', 'ow', 'uh', 'ih', 'aw', 'oo', 'air', 'ar', 'aaa', 'eh', 'ear', 'ee', 'uu',  'er', 'or', 'oh', 'l', 'b', 'j', 'm', 'w', 'p', 'ch', 'k', 'v', 'n', 'd', 'h', 'r', 'y', 't', 'th', 'th_also', 'f', 'g', 's', 'z', 'sh', 'ng', 'test1', 'test2', 'all'];
@@ -29,58 +30,6 @@ const placeholderDisplayNames: Record<string, string> = {
   oy: 'oy (boy)',
 };
 
-const buildAllManualSpreads = (pages: ManualPage[]) => {
-  // Build spreads for display: show page 1 alone, then two-page spreads,
-  // and finally the last page alone if it exists (e.g. 56).
-  const pageMap = new Map(pages.map((page) => [page.pageNumber, page]));
-  const pageNumbers = Array.from(pageMap.keys()).sort((a, b) => a - b);
-  const spreads: ManualPage[][] = [];
-
-  if (!pageNumbers.length) return spreads;
-
-  const maxPageNumber = pageNumbers[pageNumbers.length - 1];
-
-  // First page solo (if present)
-  if (pageMap.has(1)) {
-    spreads.push([pageMap.get(1)!]);
-  }
-
-  // Middle two-page spreads starting at 2 up to max-1
-  for (let p = 2; p < maxPageNumber; p += 2) {
-    const spread: ManualPage[] = [];
-    if (pageMap.has(p)) spread.push(pageMap.get(p)!);
-    if (pageMap.has(p + 1)) spread.push(pageMap.get(p + 1)!);
-    if (spread.length) spreads.push(spread);
-  }
-
-  // Last page solo (if it's not the first page and it exists)
-  if (maxPageNumber !== 1 && pageMap.has(maxPageNumber)) {
-    spreads.push([pageMap.get(maxPageNumber)!]);
-  }
-
-  return spreads;
-};
-
-const buildBookSpreads = (pages: ManualPage[]) => {
-  // Build TOC spreads as numeric pairs: 1/2, 3/4, ... up to max (e.g. 55/56).
-  const pageMap = new Map(pages.map((page) => [page.pageNumber, page]));
-  const pageNumbers = Array.from(pageMap.keys()).sort((a, b) => a - b);
-  const spreads: ManualPage[][] = [];
-
-  if (!pageNumbers.length) return spreads;
-
-  const maxPageNumber = pageNumbers[pageNumbers.length - 1];
-
-  for (let p = 1; p <= maxPageNumber; p += 2) {
-    const spread: ManualPage[] = [];
-    if (pageMap.has(p)) spread.push(pageMap.get(p)!);
-    if (pageMap.has(p + 1)) spread.push(pageMap.get(p + 1)!);
-    if (spread.length) spreads.push(spread);
-  }
-
-  return spreads;
-};
-
 type Tab = 'alphabet' | 'manual' | 'translator';
 
 export default function Home() {
@@ -99,8 +48,8 @@ export default function Home() {
     () => Object.fromEntries(manualPages.map((page) => [page.id, false]))
   );
 
-  const pageSpreads = useMemo(() => buildAllManualSpreads(manualPages), []);
-  const tocSpreads = useMemo(() => buildBookSpreads(manualPages), []);
+  const pageSpreads = useMemo(() => buildSpreads(manualPages), []);
+  const tocSpreads = pageSpreads;
 
   const toggleSpreadSelection = (spread: ManualPage[]) => {
     const shouldSelect = !spread.every((page) => collectedPageIds[page.id]);
@@ -156,9 +105,7 @@ export default function Home() {
   }, [showRunicTranslations]);
 
   const visiblePages = pageSpreads[spreadIndex] ?? [];
-  const visiblePageLabel = visiblePages.length
-    ? visiblePages.map((page) => page.pageNumber).join('/')
-    : 'No collected pages selected';
+  const visiblePageLabel = visiblePages.length ? getSpreadLabel(visiblePages) : 'No collected pages selected';
 
   const translatedWords = useMemo(() => translateToTunic(englishInput), [englishInput]);
 
@@ -269,7 +216,7 @@ export default function Home() {
                 <ChevronLeft />
               </button>
               <span className="text-sm text-slate-300">
-                {visiblePages.length ? `Pages ${visiblePageLabel}` : visiblePageLabel}
+                {visiblePageLabel}
               </span>
               <button
                 onClick={goToNextSpread}

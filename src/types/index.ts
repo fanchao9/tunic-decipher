@@ -9,7 +9,8 @@ export interface Translation {
 
 export interface ManualPage {
   id: string;
-  pageNumber: number;
+  pageNumber?: number;
+  cover?: 'front' | 'back';
   imageUrl: string;
   title: string;
   translations?: Translation[];

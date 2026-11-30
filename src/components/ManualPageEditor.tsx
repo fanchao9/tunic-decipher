@@ -17,8 +17,6 @@ export default function ManualPageEditor({
   isMissing = false,
   showTranslations = true,
 }: ManualPageEditorProps) {
-  const pageNumber = pageTitle.replace('Manual Page ', '');
-
   return (
     <section className="w-full">
       <div
@@ -43,7 +41,7 @@ export default function ManualPageEditor({
         {isMissing && (
           <div className="absolute inset-0 z-10 flex items-center justify-center bg-slate-900 p-6 text-center">
             <div className="text-xl font-bold uppercase tracking-wide text-yellow-300">
-              MISSING MANUAL PAGE {pageNumber}
+              MISSING {pageTitle}
             </div>
           </div>
         )}
