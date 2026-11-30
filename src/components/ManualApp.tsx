@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import ManualPageEditor from './ManualPageEditor';
 import ManualPageToc from './ManualPageToc';
+import { useSpreadPreload } from './useSpreadPreload';
 import RuneGlyph, { RuneMap } from './RuneGlyph';
 import { ManualPage } from '../types';
 import { manualPages } from '../lib/manualPages';
@@ -50,6 +51,8 @@ export default function ManualApp() {
 
   const pageSpreads = useMemo(() => buildSpreads(manualPages), []);
   const tocSpreads = pageSpreads;
+
+  useSpreadPreload(pageSpreads, spreadIndex);
 
   const toggleSpreadSelection = (spread: ManualPage[]) => {
     const shouldSelect = !spread.every((page) => collectedPageIds[page.id]);
