@@ -23,17 +23,17 @@ export const manualPages: ManualPage[] = [
     pageNumber: 1,
     imageUrl: '/manual-pages/manual-1.webp',
     title: 'Manual Page 1',
-    translations: [
-      { id: 'p2-placeholder-1', x: 30, y: 58, englishText: 'Cards', maxWidth: 22 },
-      { id: 'p2-card2', x: 30, y: 64, englishText: 'Praying', maxWidth: 22 },
-      { id: 'p2-card3', x: 70, y: 65, englishText: 'The Far Shore', maxWidth: 22 },
-    ],
   },
   {
     id: 'manual-2',
     pageNumber: 2,
     imageUrl: '/manual-pages/manual-2.webp',
     title: 'Manual Page 2',
+    translations: [
+      { id: 'p2-placeholder-1', x: 30, y: 58, englishText: 'Cards', maxWidth: 22 },
+      { id: 'p2-card2', x: 30, y: 64, englishText: 'Praying', maxWidth: 22 },
+      { id: 'p2-card3', x: 70, y: 65, englishText: 'The Far Shore', maxWidth: 22 },
+    ],
   },
   {
     id: 'manual-3',
