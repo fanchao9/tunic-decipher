@@ -5,6 +5,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import ManualPageEditor from './ManualPageEditor';
 import ManualPageToc from './ManualPageToc';
 import { useSpreadPreload } from './useSpreadPreload';
+import { useStoredState } from './useStoredState';
 import RuneGlyph, { RuneMap } from './RuneGlyph';
 import { ManualPage } from '../types';
 import { manualPages } from '../lib/manualPages';
@@ -33,21 +34,20 @@ const placeholderDisplayNames: Record<string, string> = {
 
 type Tab = 'alphabet' | 'manual' | 'translator';
 
+const isBoolean = (value: unknown): value is boolean => typeof value === 'boolean';
+
+const isPageFlags = (value: unknown): value is Record<string, boolean> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value) && Object.values(value).every(isBoolean);
+
+const NO_PAGES_COLLECTED: Record<string, boolean> = Object.fromEntries(manualPages.map((page) => [page.id, false]));
+
 export default function ManualApp() {
   const [activeTab, setActiveTab] = useState<Tab>('manual');
   const [spreadIndex, setSpreadIndex] = useState(0);
   const [isTocOpen, setIsTocOpen] = useState(false);
-  const [showRunicTranslations, setShowRunicTranslations] = useState(() => {
-    try {
-      return localStorage.getItem('showRunicTranslations') !== 'false';
-    } catch (e) {
-      return true;
-    }
-  });
+  const [showRunicTranslations, setShowRunicTranslations] = useStoredState('showRunicTranslations', true, isBoolean);
   const [englishInput, setEnglishInput] = useState('The golden path');
-  const [collectedPageIds, setCollectedPageIds] = useState<Record<string, boolean>>(
-    () => Object.fromEntries(manualPages.map((page) => [page.id, false]))
-  );
+  const [collectedPageIds, setCollectedPageIds] = useStoredState('collectedPageIds', NO_PAGES_COLLECTED, isPageFlags);
 
   const pageSpreads = useMemo(() => buildSpreads(manualPages), []);
   const tocSpreads = pageSpreads;
@@ -98,14 +98,6 @@ export default function ManualApp() {
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [activeTab, pageSpreads.length]);
-
-  useEffect(() => {
-    try {
-      localStorage.setItem('showRunicTranslations', showRunicTranslations ? 'true' : 'false');
-    } catch (e) {
-      // ignore
-    }
-  }, [showRunicTranslations]);
 
   const visiblePages = pageSpreads[spreadIndex] ?? [];
   const visiblePageLabel = visiblePages.length ? getSpreadLabel(visiblePages) : 'No collected pages selected';
