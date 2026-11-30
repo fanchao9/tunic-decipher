@@ -1,5 +1,6 @@
 import Image from 'next/image';
 import { Translation } from '../types';
+import { MANUAL_IMAGE_SIZES } from '../lib/manualImage';
 import TranslationBox from './TranslationBox';
 
 interface ManualPageEditorProps {
@@ -28,7 +29,9 @@ export default function ManualPageEditor({
           src={imageUrl}
           alt={isMissing ? '' : pageTitle}
           fill
-          sizes="(max-width: 1150px) 100vw, 1150px"
+          sizes={MANUAL_IMAGE_SIZES}
+          loading="eager"
+          fetchPriority="high"
           className="object-cover"
           draggable={false}
           aria-hidden={isMissing}
