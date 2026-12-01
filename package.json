@@ -9,7 +9,6 @@
     "lint": "eslint"
   },
   "dependencies": {
-    "@supabase/supabase-js": "^2.107.0",
     "clsx": "^2.1.1",
     "cmu-pronouncing-dictionary": "^3.0.0",
     "lucide-react": "^1.17.0",
