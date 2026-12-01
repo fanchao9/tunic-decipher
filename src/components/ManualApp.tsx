@@ -50,7 +50,6 @@ export default function ManualApp() {
   const [collectedPageIds, setCollectedPageIds] = useStoredState('collectedPageIds', NO_PAGES_COLLECTED, isPageFlags);
 
   const pageSpreads = useMemo(() => buildSpreads(manualPages), []);
-  const tocSpreads = pageSpreads;
 
   useSpreadPreload(pageSpreads, spreadIndex);
 
@@ -72,10 +71,6 @@ export default function ManualApp() {
   const clearAllPages = () => {
     setCollectedPageIds(Object.fromEntries(manualPages.map((page) => [page.id, false])));
   };
-
-  useEffect(() => {
-    setSpreadIndex((current) => (pageSpreads.length === 0 ? 0 : Math.min(current, pageSpreads.length - 1)));
-  }, [pageSpreads.length]);
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -157,8 +152,7 @@ export default function ManualApp() {
 
         {activeTab === 'manual' && (
           <section className="flex flex-col items-center gap-4">
-
-<div className="flex items-center gap-2">
+            <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={() => setIsTocOpen(true)}
@@ -179,7 +173,7 @@ export default function ManualApp() {
 
             <ManualPageToc
               isOpen={isTocOpen}
-              tocSpreads={tocSpreads}
+              tocSpreads={pageSpreads}
               collectedPageIds={collectedPageIds}
               onToggleSpread={toggleSpreadSelection}
               onSelectAll={selectAllPages}

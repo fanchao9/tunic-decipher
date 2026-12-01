@@ -1,18 +1,8 @@
 import { dictionary as cmuDictionary } from 'cmu-pronouncing-dictionary';
 import { RuneMap, RuneSegment } from '../components/RuneGlyph';
 
-// -------------------------------------------------------------------------
-// Tunic phonetic translator (TypeScript port of src/lib/translator.py)
-//
-// Tunic is a phonetic script. Each glyph is a single rune that combines an
-// optional consonant (drawn with the INNER lines) and an optional vowel
-// (drawn with the OUTER lines). When a vowel is spoken *before* its paired
-// consonant, the glyph is read in reverse, which the game marks with a small
-// circle at the bottom of the rune.
-//
-// This module converts English text -> phonemes -> stacked Tunic glyphs.
-// It is fully client-side and dependency-free so it works offline.
-// -------------------------------------------------------------------------
+// Each glyph pairs an optional consonant (inner lines) with an optional vowel
+// (outer lines). A vowel spoken before its consonant adds the bottom circle.
 
 export type PhonemeType = 'C' | 'V';
 
@@ -69,7 +59,7 @@ export const PHONEME_TO_RUNE_KEY: Record<string, string> = {
   W: 'w',
   Y: 'y',
   Z: 'z',
-  ZH: 'sh',      // no dedicated glyph closest is "sh"
+  ZH: 'sh',      // no dedicated glyph; "sh" is closest
 };
 
 export interface TunicGlyph {
@@ -78,9 +68,7 @@ export interface TunicGlyph {
   invert: boolean;
 }
 
-// Manual overrides. The CMU dictionary below covers ~134k words, so this is
-// only for words CMU lacks or ones you want to pronounce differently
-// (e.g. game-specific terms). Add entries as CMU phonemes.
+// Pronunciations for words missing from the CMU dictionary, as CMU phonemes.
 const WORD_DICTIONARY: Record<string, string[]> = {
   // e.g. tunic: ['T', 'UW', 'N', 'IH', 'K'],
 };
@@ -97,7 +85,6 @@ export function englishToPhonemes(word: string): string[] {
   const clean = word.toLowerCase().replace(/[^a-z]/g, '');
   if (!clean) return [];
 
-  // Local overrides
   if (WORD_DICTIONARY[clean]) return WORD_DICTIONARY[clean];
 
   const cmuEntry = cmuDictionary[clean];
@@ -118,11 +105,9 @@ export function buildTunicGlyphs(phonemes: string[]): TunicGlyph[] {
     const nextType = nextPh ? PHONEME_TYPES[nextPh] : null;
 
     if (currentType === 'C' && nextType === 'V') {
-      // C + V
       glyphs.push({ consonant: currentPh, vowel: nextPh, invert: false });
       i += 2;
     } else if (currentType === 'V' && nextType === 'C') {
-      // V + C (inverted)
       glyphs.push({ consonant: nextPh, vowel: currentPh, invert: true });
       i += 2;
     } else if (currentType === 'C') {

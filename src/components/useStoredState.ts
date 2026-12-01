@@ -15,9 +15,7 @@ function readRaw(key: string): string | null {
     let raw: string | null = null;
     try {
       raw = window.localStorage.getItem(key);
-    } catch {
-
-    }
+    } catch {}
     cache.set(key, raw);
   }
   return cache.get(key) ?? null;
@@ -27,9 +25,7 @@ function writeRaw(key: string, raw: string) {
   cache.set(key, raw);
   try {
     window.localStorage.setItem(key, raw);
-  } catch {
-
-  }
+  } catch {}
   listeners.forEach((listener) => listener());
 }
 

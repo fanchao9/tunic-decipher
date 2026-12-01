@@ -144,13 +144,10 @@ export default function RuneGlyph({
       <g stroke={stroke} strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" fill="none">
         {Object.entries(segmentLines).map(([id, points]) => {
           if (!visibleSegments.has(id as RuneSegment)) return null;
-          let [x1, y1, x2, y2] = points;
-          if (id === 'base-top-left') {
-            x1 = baselineLeftX;
-          } else if (id === 'base-top-right') {
-            x2 = baselineRightX;
-          }
-          return <line key={id} x1={x1} y1={y1} x2={x2} y2={y2} />;
+          const [x1, y1, x2, y2] = points;
+          const startX = id === 'base-top-left' ? baselineLeftX : x1;
+          const endX = id === 'base-top-right' ? baselineRightX : x2;
+          return <line key={id} x1={startX} y1={y1} x2={endX} y2={y2} />;
         })}
         {visibleSegments.has('circle-bottom') && <circle cx="60" cy="167" r="6" />}
       </g>

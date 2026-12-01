@@ -24,7 +24,6 @@ export default function ManualPageEditor({
         className="relative mx-auto overflow-hidden border border-slate-600 bg-slate-800 shadow-xl"
         style={{ maxWidth: 1150, aspectRatio: '1150 / 850', width: '100%' }}
       >
-        {/* The image is always rendered so it is already loaded when the page is revealed. */}
         <Image
           src={imageUrl}
           alt={isMissing ? '' : pageTitle}
