@@ -1,49 +1,55 @@
 # Tunic Decipher
 
-A Next.js app for exploring and annotating the Tunic translation manual.
+A Next.js app for reading and translating the Tunic instruction manual.
 
-The app is deployed and accessible at: **https://tunic-decipher.vercel.app**
+Live at **https://tunic-decipher.vercel.app**
 
-## What it does
+## Features
 
-- Displays Tunic manual pages side-by-side in a responsive viewer
-- Lets you open a compact table of contents modal to toggle page visibility
-- Marks unselected pages as missing placeholders so the layout stays consistent
-- Supports keyboard navigation through page spreads using `A` and `D`
-- Includes a rune translation test area for placeholder rune rendering
-
-## How it works
-
-- `src/app/page.tsx` contains the main UI, tab navigation, spread generation, and TOC modal
-- `src/components/ManualPageEditor.tsx` renders each manual page and keeps a consistent page aspect ratio
-- `src/lib/manualPages.tsx` stores page metadata, image URLs, and translation annotations
-- `src/components/RuneGlyph.tsx` renders rune placeholder segments used by the translator view
+- **Manual**: browse the manual as two-page spreads, from the front cover through pages 1–54 to the back cover. Turn pages with the arrows or the `A` and `D` keys.
+- **Collected pages**: pages start hidden behind a "MISSING" overlay, like in the game. Use the Table of Contents to mark pages as collected. Progress and the translations toggle are saved in the browser.
+- **Translation boxes**: English translations drawn over the runes on each page, toggled with "Toggle Runic Translations".
+- **Alphabet**: every rune with the sound it represents.
+- **Translate**: type English and see it written in Tunic runes, using the CMU Pronouncing Dictionary for pronunciation.
 
 ## Running locally
-
-Install dependencies and start the development server:
 
 ```bash
 npm install
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) in your browser.
+Open [http://localhost:3000](http://localhost:3000).
 
-## App sections
+## Project structure
 
-- **Manual**: browse manual pages and open the TOC modal
-- **Alphabet**: preview placeholder rune shapes
-- **Translate**: enter English text and see placeholder rune translation output
+| Path | Purpose |
+|---|---|
+| `src/app/page.tsx` | Server component. Preloads the first spreads' images so they start downloading before JavaScript runs. |
+| `src/components/ManualApp.tsx` | The interactive app: tabs, manual viewer, alphabet and translator. |
+| `src/components/ManualPageEditor.tsx` | One manual page: image, translation boxes and the "MISSING" overlay. |
+| `src/components/ManualPageToc.tsx` | Table of Contents modal for marking pages as collected. |
+| `src/components/useSpreadPreload.ts` | Loads the neighbouring spreads in the background so page turns are instant. |
+| `src/components/useStoredState.ts` | State that is saved to `localStorage`. |
+| `src/components/RuneGlyph.tsx` | Draws a rune from its line segments, and maps each sound to its segments. |
+| `src/lib/manualPages.tsx` | Page data: image paths and translation boxes. |
+| `src/lib/manualSpreads.ts` | Groups pages into spreads. |
+| `src/lib/tunicTranslator.ts` | English → phonemes → Tunic glyphs. |
 
-## Notes
+## Editing the manual
 
-- The TOC is presented as a three-column modal with 18/18/16 pages to reduce scrolling
-- Hidden or uncollected pages show a centered "MISSING MANUAL PAGE" placeholder
-- The app uses Tailwind-style utility classes for layout and styling
+Page images live in `public/manual-pages` as `manual-fc.webp`, `manual-1.webp` to `manual-54.webp`, and `manual-bc.webp`.
+
+Translation boxes are set per page in `src/lib/manualPages.tsx`:
+
+```ts
+{ id: 'p2-card2', x: 30, y: 64, englishText: 'Praying', maxWidth: 22 }
+```
+
+`x` and `y` are the box centre as a percentage of the page width and height. `maxWidth` is also a percentage, and `fontSize` (optional) is in `rem`.
+
+If you replace an image but keep its filename, delete the `.next` folder and restart the dev server. Next.js caches resized images by URL and will keep serving the old one otherwise.
 
 ## Deployment
 
-This project is deployed with Vercel at the URL above.
-
-If you need to redeploy, connect the repository to Vercel and use the standard Next.js deployment workflow.
+Deployed on Vercel at the URL above. To redeploy, connect the repository to Vercel and use the standard Next.js deployment workflow.
